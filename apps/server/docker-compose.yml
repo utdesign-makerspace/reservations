@@ -2,8 +2,7 @@ name: reservations
 
 services:
   postgres:
-    image: postgres
-    container_name: reservations-postgres
+    image: postgres:18
     environment:
       POSTGRES_DB: reservations
       POSTGRES_USER: postgres
@@ -12,12 +11,53 @@ services:
       - "5432:5432"
     volumes:
       - reservations_postgres_data:/var/lib/postgresql/data
+      - ./src/db/seed.sql:/docker-entrypoint-initdb.d/seed.sql
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U postgres"]
       interval: 10s
       timeout: 5s
       retries: 5
     restart: unless-stopped
+    user: postgres
+    command: |
+          postgres 
+          -c wal_level=logical
+          -c max_wal_senders=10 
+          -c max_replication_slots=5 
+          -c hot_standby=on 
+          -c hot_standby_feedback=on
+          
+  zero-cache-dev:
+    image: oven/bun
+    network_mode: host
+    depends_on:
+      db-migrator-dev:
+        condition: service_completed_successfully
+    volumes:
+      - .:/app
+      - zero-cache-node-modules:/app/node_modules
+      - zero-cache-persist:/tmp/persist
+    working_dir: /app
+    command: sh -c "bun install --frozen-lockfile && bun run zero:dev"
+  
+  db-migrator-dev:
+    image: oven/bun
+    depends_on:
+      postgres:
+        condition: service_healthy
+    volumes:
+      - .:/app
+      - zero-cache-node-modules:/app/node_modules
+    working_dir: /app
+    develop:
+      watch:
+        - path: ./src/db/migrations
+          action: sync+restart
+          target: /app/src/db/migrations
+    command: sh -c "if [ ! -f scratch.disable_auto_migration ]; then bun install --frozen-lockfile && bun run db:migrate; fi"
+
 
 volumes:
   reservations_postgres_data:
+  zero-cache-node-modules:
+  zero-cache-persist:
