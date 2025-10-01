@@ -11,39 +11,42 @@
 		"db:studio": "drizzle-kit studio",
 		"db:generate": "drizzle-kit generate",
 		"db:migrate": "drizzle-kit migrate",
-		"db:start": "docker compose up -d",
-		"db:watch": "docker compose up",
+		"db:start": "docker compose up -d --watch",
+		"db:watch": "docker compose up --watch",
 		"db:stop": "docker compose stop",
 		"db:down": "docker compose down",
 		"db:reset": "docker compose down --volumes",
-		"zero:dev": "zero-cache-dev -p ./src/lib/zero/schema.ts",
+		"zero:dev": "ls -la && pwd && zero-cache-dev -p ./src/lib/zero/schema.ts",
 		"zero:generate-ts-schema": "drizzle-zero generate --format --output src/lib/zero/zero-schema.gen.ts --config src/lib/zero/drizzle-zero.config.ts",
 		"zero:build-schema": "cd ./src/lib/zero && zero-build-schema -p './schema.ts'"
 	},
 	"dependencies": {
-		"@orpc/client": "^1.9.0",
-		"@orpc/openapi": "^1.9.0",
-		"@orpc/server": "^1.9.0",
-		"@orpc/zod": "^1.9.0",
+		"@orpc/client": "^1.9.2",
+		"@orpc/openapi": "^1.9.2",
+		"@orpc/server": "^1.9.2",
+		"@orpc/zod": "^1.9.2",
 		"@rocicorp/zero": "^0.23.2025090100",
-		"better-auth": "^1.3.13",
+		"better-auth": "^1.3.24",
 		"better-auth-credentials-plugin": "^0.3.0",
-		"dotenv": "^17.2.1",
-		"drizzle-orm": "^0.44.2",
+		"dotenv": "^17.2.3",
+		"drizzle-orm": "^0.44.5",
 		"drizzle-zero": "^0.14.2",
 		"ldap-authentication": "^3.3.4",
 		"next": "15.5.0",
-		"pg": "^8.14.1",
+		"pg": "^8.16.3",
 		"react": "19.1.0",
 		"react-dom": "19.1.0"
 	},
 	"devDependencies": {
-		"@types/node": "^20",
-		"@types/react": "~19.1.10",
-		"zod": "^4.0.13",
-		"typescript": "^5",
-		"@types/bun": "^1.2.6",
-		"drizzle-kit": "^0.31.2",
-		"@types/pg": "^8.11.11"
-	}
+		"@types/node": "^20.19.19",
+		"@types/react": "~19.1.17",
+		"zod": "^4.1.11",
+		"typescript": "^5.9.3",
+		"@types/bun": "^1.2.23",
+		"drizzle-kit": "^0.31.5",
+		"@types/pg": "^8.15.5"
+	},
+	"trustedDependencies": [
+		"@rocicorp/zero-sqlite3"
+	]
 }

@@ -26,38 +26,30 @@ services:
           -c max_replication_slots=5 
           -c hot_standby=on 
           -c hot_standby_feedback=on
-          
-  zero-cache-dev:
-    image: oven/bun
-    network_mode: host
-    depends_on:
-      db-migrator-dev:
-        condition: service_completed_successfully
-    volumes:
-      - .:/app
-      - zero-cache-node-modules:/app/node_modules
-      - zero-cache-persist:/tmp/persist
-    working_dir: /app
-    command: sh -c "bun install --frozen-lockfile && bun run zero:dev"
   
   db-migrator-dev:
     image: oven/bun
     depends_on:
       postgres:
         condition: service_healthy
-    volumes:
-      - .:/app
-      - zero-cache-node-modules:/app/node_modules
-    working_dir: /app
+    build:
+      context: ../..
+      dockerfile: apps/server/Dockerfile
+      target: deps
     develop:
-      watch:
+      watch: 
+        - path: ../..
+          action: rebuild
+          target: /app
+          include: 
+            - "**/package.json"
+            - "bun.lock"
         - path: ./src/db/migrations
           action: sync+restart
           target: /app/src/db/migrations
-    command: sh -c "if [ ! -f scratch.disable_auto_migration ]; then bun install --frozen-lockfile && bun run db:migrate; fi"
+    command: sh -c "ls -la && pwd &&if [ ! -f scratch.disable_auto_migration ]; then bun run db:migrate; fi"
 
 
 volumes:
   reservations_postgres_data:
-  zero-cache-node-modules:
   zero-cache-persist:

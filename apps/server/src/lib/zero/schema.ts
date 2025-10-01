@@ -1,13 +1,10 @@
-import {
-	ANYONE_CAN,
-	ANYONE_CAN_DO_ANYTHING,
-	definePermissions,
-	type Row,
-} from "@rocicorp/zero";
+import { definePermissions, type PermissionsConfig } from "@rocicorp/zero";
 import { type Schema, schema } from "./zero-schema.gen";
 
 export { schema, type Schema };
 
-export const permissions = definePermissions<unknown, Schema>(schema, () => {
-	user: ANYONE_CAN;
+type AuthData = unknown;
+
+export const permissions = definePermissions<AuthData, Schema>(schema, () => {
+	return {} satisfies PermissionsConfig<AuthData, Schema>;
 });

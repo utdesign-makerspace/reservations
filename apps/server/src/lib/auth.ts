@@ -1,8 +1,9 @@
-import { type BetterAuthOptions, betterAuth, type User, z } from "better-auth";
+import { type BetterAuthOptions, betterAuth, type User } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { admin, organization } from "better-auth/plugins";
 import { credentials } from "better-auth-credentials-plugin";
 import { authenticate } from "ldap-authentication";
+import { z } from "zod";
 import { db } from "../db";
 import * as schema from "../db/schema/auth";
 
@@ -13,6 +14,7 @@ const ldapEnvSchema = z.object({
 	LDAP_SEARCH_BASE: z.string().min(1),
 	LDAP_SEARCH_FILTER: z.string().min(1),
 	LDAP_SEARCH_FIELDS: z.array(z.string().min(1)).min(1),
+	LDAP_SEARCH_ATTR: z.string().min(1),
 });
 
 const ldapEnv = ldapEnvSchema.safeParse({
@@ -22,6 +24,7 @@ const ldapEnv = ldapEnvSchema.safeParse({
 	LDAP_SEARCH_BASE: process.env.LDAP_SEARCH_BASE,
 	LDAP_SEARCH_FILTER: process.env.LDAP_SEARCH_FILTER,
 	LDAP_SEARCH_FIELDS: process.env.LDAP_SEARCH_FIELDS?.split(","),
+	LDAP_SEARCH_ATTR: process.env.LDAP_SEARCH_ATTR,
 });
 
 const USE_LDAP = ldapEnv.success;
@@ -74,7 +77,7 @@ if (USE_LDAP) {
 					username: parsed.credential,
 					userPassword: parsed.password,
 				});
-				const uid = ldapResult[ldapEnv.data.LDAP_SEARCH_ATTR!];
+				const uid = ldapResult[ldapEnv.data.LDAP_SEARCH_ATTR];
 
 				return {
 					// Required to return email to identify the user, as the inputSchema does not have it

@@ -1,11 +1,11 @@
-import { createContext } from "@/lib/context";
-import { appRouter } from "@/routers";
 import { OpenAPIHandler } from "@orpc/openapi/fetch";
 import { OpenAPIReferencePlugin } from "@orpc/openapi/plugins";
-import { ZodToJsonSchemaConverter } from "@orpc/zod/zod4";
-import { RPCHandler } from "@orpc/server/fetch";
 import { onError } from "@orpc/server";
-import { NextRequest } from "next/server";
+import { RPCHandler } from "@orpc/server/fetch";
+import { ZodToJsonSchemaConverter } from "@orpc/zod/zod4";
+import type { NextRequest } from "next/server";
+import { createContext } from "@/lib/context";
+import { appRouter } from "@/routers";
 
 const rpcHandler = new RPCHandler(appRouter, {
 	interceptors: [
